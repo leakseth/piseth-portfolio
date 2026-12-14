@@ -12,7 +12,14 @@ import { PROFILE, STACK_GROUPS, type StackGroup } from "@/data/portfolio";
 import { useLanguage } from "@/context/LanguageContext";
 
 type WidgetMode = "studio" | "edge" | "typesafe";
-type StackFilter = "all" | StackGroup["id"];
+type StackFilter = StackGroup["id"];
+
+const STACK_CATEGORY_DOT: Record<StackGroup["id"], string> = {
+  backend: "bg-emerald-500",
+  frontend: "bg-blue-500",
+  databases: "bg-purple-500",
+  deploy: "bg-amber-500",
+};
 
 function formatPhnomPenhTime(): string {
   return new Intl.DateTimeFormat("en-GB", {
@@ -27,13 +34,8 @@ export function BentoGrid() {
   const { locale, t } = useLanguage();
   const [timeString, setTimeString] = useState<string | null>(null);
   const [widgetMode, setWidgetMode] = useState<WidgetMode>("studio");
-  const [stackFilter, setStackFilter] = useState<StackFilter>("all");
+  const [stackFilter, setStackFilter] = useState<StackFilter>("backend");
   const [deskImgFailed, setDeskImgFailed] = useState(false);
-
-  const visibleStackItems =
-    stackFilter === "all"
-      ? STACK_GROUPS.flatMap((group) => group.items)
-      : (STACK_GROUPS.find((group) => group.id === stackFilter)?.items ?? []);
 
   useEffect(() => {
     const tick = () => setTimeString(formatPhnomPenhTime());
@@ -92,11 +94,11 @@ export function BentoGrid() {
         </div>
 
         {/* Alternating 2-Row Bento Grid: Row 1 (8 / 4) + Row 2 (4 / 8) */}
-        <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <div className="mt-8 grid grid-cols-1 items-stretch gap-6 lg:grid-cols-12">
           {/* Card 1 (Row 1 Left — 8 cols): Core Stack */}
           <div
             id="stack"
-            className="studio-card flex flex-col justify-between rounded-3xl p-6 sm:p-8 lg:col-span-8"
+            className="studio-card h-auto rounded-3xl p-6 md:p-7 lg:col-span-8"
           >
             <div>
               <div className="flex items-center gap-2">
@@ -113,62 +115,91 @@ export function BentoGrid() {
                 {t.bento.stackSubtitle}
               </h3>
 
-              {/* Interactive Category Filter Pills */}
-              <div
-                role="tablist"
-                aria-label="Filter core tech stack by category"
-                className="mt-4 flex flex-wrap items-center gap-1.5"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={stackFilter === "all"}
-                  onClick={() => setStackFilter("all")}
-                  className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
-                    stackFilter === "all"
-                      ? "bg-[#111111] text-white dark:bg-white dark:text-[#111111]"
-                      : "border border-line bg-[#F5F5F7] text-ink-secondary hover:border-line-strong hover:text-ink dark:bg-subtle"
-                  }`}
+              {/* Segmented Control Category Filter Bar (4 Focused Tabs) */}
+              <div className="mt-4 mb-4 border-b border-neutral-100 pb-4 dark:border-white/[0.08]">
+                <div
+                  role="tablist"
+                  aria-label="Filter core tech stack by category"
+                  className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-neutral-200/70 bg-neutral-100 p-1 dark:border-white/10 dark:bg-white/[0.05]"
                 >
-                  {t.bento.stackAllLabel}
-                </button>
+                  {STACK_GROUPS.map((group) => {
+                    const isActive = stackFilter === group.id;
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setStackFilter(group.id)}
+                        className={`cursor-pointer rounded-lg px-3 py-1.5 text-xs transition-all ${
+                          isActive
+                            ? "bg-white font-semibold text-[#111111] shadow-sm dark:bg-card dark:text-white dark:ring-1 dark:ring-white/10"
+                            : "font-medium text-neutral-600 hover:text-black dark:text-neutral-400 dark:hover:text-white"
+                        }`}
+                      >
+                        {locale === "km" ? group.kmLabel : group.enLabel}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Stacked Grid Panels: Locks Exact Height to Tallest Tab with Zero Jump */}
+              <div className="grid">
                 {STACK_GROUPS.map((group) => {
                   const isActive = stackFilter === group.id;
+                  const highlights =
+                    locale === "km" ? group.kmHighlights : group.enHighlights;
+
                   return (
-                    <button
+                    <div
                       key={group.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => setStackFilter(group.id)}
-                      className={`cursor-pointer rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                      role={isActive ? "tabpanel" : undefined}
+                      aria-hidden={!isActive}
+                      className={`col-start-1 row-start-1 flex flex-col justify-between transition-opacity duration-150 ${
                         isActive
-                          ? "bg-[#111111] text-white dark:bg-white dark:text-[#111111]"
-                          : "border border-line bg-[#F5F5F7] text-ink-secondary hover:border-line-strong hover:text-ink dark:bg-subtle"
+                          ? "visible opacity-100"
+                          : "pointer-events-none invisible opacity-0 select-none"
                       }`}
                     >
-                      {locale === "km" ? group.kmLabel : group.enLabel}
-                    </button>
+                      <ul className="flex flex-wrap content-start gap-2">
+                        {group.items.map((item) => (
+                          <li
+                            key={`${group.id}-${item}`}
+                            className="flex items-center gap-2 rounded-lg border border-neutral-200/80 bg-neutral-50/80 px-3 py-1.5 font-mono text-xs text-neutral-800 transition-colors hover:border-neutral-300 hover:bg-white dark:border-white/10 dark:bg-white/[0.03] dark:text-neutral-200 dark:hover:border-white/20 dark:hover:bg-white/[0.06]"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`h-1.5 w-1.5 shrink-0 rounded-full ${STACK_CATEGORY_DOT[group.id]}`}
+                            />
+                            <span>{item}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <ul className="mt-5 grid grid-cols-1 gap-3 border-t border-neutral-100 pt-4 sm:grid-cols-2 dark:border-neutral-800/60">
+                        {highlights.map((highlight) => (
+                          <li
+                            key={highlight}
+                            className="flex items-start gap-2 text-xs leading-relaxed text-ink-secondary"
+                          >
+                            <span
+                              aria-hidden="true"
+                              className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${STACK_CATEGORY_DOT[group.id]}`}
+                            />
+                            <span>{highlight}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   );
                 })}
               </div>
-
-              {/* Unified Compact Tag Cloud */}
-              <ul className="mt-4 flex flex-wrap gap-2">
-                {visibleStackItems.map((item) => (
-                  <li
-                    key={item}
-                    className="rounded-xl border border-line bg-[#F5F5F7] px-3 py-1.5 text-[13px] font-medium text-ink transition-colors hover:border-line-strong hover:bg-card dark:bg-subtle"
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
             </div>
           </div>
 
           {/* Card 2 (Row 1 Right — 4 cols): Phnom Penh Clock Photo Card */}
-          <div className="studio-card group relative flex min-h-[260px] flex-col justify-between overflow-hidden rounded-3xl p-6 lg:col-span-4 lg:h-full">
+          <div className="studio-card group relative flex min-h-[220px] flex-col justify-between overflow-hidden rounded-3xl p-6 lg:col-span-4 lg:h-full lg:min-h-0">
             {!deskImgFailed ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img

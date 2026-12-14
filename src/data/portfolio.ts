@@ -52,6 +52,8 @@ export interface StackGroup {
   enLabel: string;
   kmLabel: string;
   items: string[];
+  enHighlights: [string, string];
+  kmHighlights: [string, string];
 }
 
 export interface ServiceItem {
@@ -157,6 +159,14 @@ export const STACK_GROUPS: StackGroup[] = [
       "Keycloak",
       "Swagger",
     ],
+    enHighlights: [
+      "RESTful APIs & Microservices (Spring Boot / Laravel)",
+      "OAuth2, JWT & Keycloak Role-Based Security",
+    ],
+    kmHighlights: [
+      "RESTful API និង Microservices (Spring Boot / Laravel)",
+      "សុវត្ថិភាព OAuth2, JWT និងការបែងចែកសិទ្ធិ Keycloak",
+    ],
   },
   {
     id: "frontend",
@@ -164,6 +174,14 @@ export const STACK_GROUPS: StackGroup[] = [
     enLabel: "Frontend",
     kmLabel: "Frontend",
     items: ["Next.js", "React.js", "TypeScript", "Tailwind CSS"],
+    enHighlights: [
+      "SSR, App Router & SEO/GEO Optimization",
+      "Responsive Design Systems & State Management",
+    ],
+    kmHighlights: [
+      "SSR, App Router និងការបង្កើនប្រសិទ្ធភាព SEO/GEO",
+      "ប្រព័ន្ធរចនា Responsive UI និងការគ្រប់គ្រង State",
+    ],
   },
   {
     id: "databases",
@@ -171,6 +189,14 @@ export const STACK_GROUPS: StackGroup[] = [
     enLabel: "Databases",
     kmLabel: "មូលដ្ឋានទិន្នន័យ",
     items: ["PostgreSQL", "MySQL", "SQLite", "Supabase", "Neon"],
+    enHighlights: [
+      "Normalized Schema Design & Query Indexing",
+      "Serverless Pooling (Neon / Supabase) & Migrations",
+    ],
+    kmHighlights: [
+      "ការរចនា Schema ត្រឹមត្រូវ និងការបង្កើនល្បឿន Query Indexing",
+      "Serverless Pooling (Neon / Supabase) និង Migrations",
+    ],
   },
   {
     id: "deploy",
@@ -188,6 +214,14 @@ export const STACK_GROUPS: StackGroup[] = [
       "Git & GitHub",
       "Postman",
       "DBeaver",
+    ],
+    enHighlights: [
+      "Ubuntu Linux VPS, Nginx Reverse Proxy & SSL",
+      "Zero-Downtime CI/CD (Railway, Render, Vercel, cPanel)",
+    ],
+    kmHighlights: [
+      "Ubuntu Linux VPS, Nginx Reverse Proxy និង SSL",
+      "ការដាក់ឱ្យដំណើរការ CI/CD (Railway, Render, Vercel, cPanel)",
     ],
   },
 ];
@@ -712,7 +746,6 @@ export const UI_COPY = {
       title: "Engineering meets visual precision.",
       stackTitle: "Core Stack",
       stackSubtitle: "Battle-tested tools for modern web products.",
-      stackAllLabel: "All",
       clockZone: "ICT (UTC+7)",
       clockCity: "Phnom Penh, Cambodia",
       clockStatus: "Responsive on Telegram",
@@ -864,7 +897,6 @@ export const UI_COPY = {
       title: "វិស្វកម្មរួមបញ្ចូលភាពល្អិតល្អន់នៃការរចនា។",
       stackTitle: "បច្ចេកវិទ្យាស្នូល",
       stackSubtitle: "ឧបករណ៍ស្តង់ដារសម្រាប់ផលិតផលគេហទំព័រទំនើប។",
-      stackAllLabel: "ទាំងអស់",
       clockZone: "ICT (UTC+7)",
       clockCity: "ភ្នំពេញ, កម្ពុជា",
       clockStatus: "ឆ្លើយតបរហ័សតាម Telegram",
